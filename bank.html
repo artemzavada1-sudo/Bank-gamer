@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Demtiz-Bank v1.1</title>
+<style>
+:root{
+  --bg:#0a0b14; --card:#1c1f33; --card2:#2a2f50; --text:#fff;
+  --accent:#7f00ff; --accent2:#00c6ff; --ok:#00ff9d; --danger:#ff004c;
+}
+body.light{--bg:#f2f3f7; --card:#fff; --card2:#eceef5; --text:#111;}
+body{margin:0;font-family:'Segoe UI',Arial;background:var(--bg);color:var(--text);}
+.app{padding:10px;max-width:480px;margin:auto;}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 10px 25px rgba(0,0,0,.6);}
+input,button,select{width:100%;padding:14px;margin:6px 0;border-radius:14px;border:none;font-size:16px;}
+input{background:#2a2d4c;color:#fff;}
+body.light input{background:#fff;color:#111;}
+button{font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;}
+button.red{background:linear-gradient(135deg,#ff004c,#ff7a00);}
+button.green{background:linear-gradient(135deg,#00ff9d,#00c6ff);}
+h1,h2{text-align:center;margin:6px 0;}
+.hidden{display:none;}
+.balance{font-size:28px;font-weight:900;text-align:center;margin:10px 0;}
+.small{text-align:center;font-size:13px;opacity:.7;}
+.menu{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.menu button{flex:1 1 30%;font-size:14px;padding:10px;}
+.table{font-size:13px;max-height:200px;overflow-y:auto;}
+.row{padding:6px;border-bottom:1px dashed rgba(255,255,255,0.2);}
+canvas{width:100%;height:150px;margin-top:10px;border-radius:12px;background:#111;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- AUTH -->
+<div class="card" id="auth">
+  <h1>🏦 Play Demtiz-Bank v1.1</h1>
+  <div id="reg">
+    <h2>Регистрация</h2>
+    <input id="ru" placeholder="Ник (A-Z, max12)">
+    <input id="rp" type="password" placeholder="Пароль 12+">
+    <input id="rp2" type="password" placeholder="Повтор пароля">
+    <button id="regBtn">Создать аккаунт</button>
+    <p class="small" id="toLogin">Есть аккаунт? Войти</p>
+  </div>
+  <div id="log" class="hidden">
+    <h2>Вход</h2>
+    <input id="lu" placeholder="Ник">
+    <input id="lp" type="password" placeholder="Пароль">
+    <button id="logBtn">Войти</button>
+    <p class="small" id="toReg">Регистрация</p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main" class="hidden">
+
+  <div class="menu card">
+    <button id="menuBank">💰 Банк</button>
+    <button id="menuTransfer">💸 Перевод</button>
+    <button id="menuHistory">📜 История</button>
+    <button id="menuProfile">👤 Профиль</button>
+    <button id="menuShop">🛒 Магазин</button>
+    <button id="menuUpdates">📝 Обновления</button>
+    <button id="menuAdmin">⚡ Админ</button>
+    <button id="menuLeaders">🏆 Лидеры</button>
+  </div>
+
+  <!-- Банк -->
+  <div class="card" id="bank">
+    <h2>Баланс</h2>
+    <div class="balance"><span id="money">0</span> ₽</div>
+    <button id="clickBtn">+ Клик</button>
+    <button class="green" id="dailyBtn">🎁 Бонус +300 ₽</button>
+    <p class="small" id="bonusInfo"></p>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <!-- Перевод -->
+  <div class="card hidden" id="transfer">
+    <h2>💸 Перевод</h2>
+    <input id="tUser" placeholder="Ник получателя">
+    <input id="tAmount" type="number" placeholder="Сумма">
+    <button id="sendBtn" class="green">Отправить</button>
+  </div>
+
+  <!-- История -->
+  <div class="card hidden" id="history">
+    <h2>📜 История операций</h2>
+    <div class="table" id="hist"></div>
+  </div>
+
+  <!-- Профиль -->
+  <div class="card hidden" id="profile">
+    <h2>👤 Профиль</h2>
+    <p>Ник: <b id="pUser"></b></p>
+    <p>Карта: <b id="pCard"></b></p>
+    <p>Роль: <b id="pRole"></b></p>
+    <p>VIP: <b id="pVIP"></b></p>
+    <button id="themeBtn">🌗 Тема</button>
+    <button class="red" id="logoutBtn">Выйти</button>
+  </div>
+
+  <!-- Магазин -->
+  <div class="card hidden" id="shop">
+    <h2>🛒 Магазин</h2>
+    <button id="changeName">Сменить ник за 10.000 ₽</button>
+    <button id="buyVIP">Купить VIP 12ч за 1.000 ₽</button>
+    <select id="vipColor">
+      <option value="default">Цвет VIP по умолчанию</option>
+      <option value="red">Красный</option>
+      <option value="green">Зелёный</option>
+      <option value="blue">Синий</option>
+    </select>
+  </div>
+
+  <!-- Обновления -->
+  <div class="card hidden" id="updates">
+    <h2>📝 История обновлений</h2>
+    <div class="table" id="updTable"></div>
+    <input id="newUpdate" placeholder="Добавить обновление">
+    <button id="addUpdate" class="green">Добавить обновление</button>
+  </div>
+
+  <!-- Админ -->
+  <div class="card hidden" id="admin">
+    <h2>⚡ Админ-панель</h2>
+    <p>Для действий введите код:</p>
+    <input id="adminCode" placeholder="Специальный код">
+    <button id="unlockAdmin" class="green">Разблокировать панель</button>
+    <div id="adminActions" class="hidden">
+      <input id="giveUser" placeholder="Ник игрока">
+      <input id="giveAmount" type="number" placeholder="Сумма ₽">
+      <button class="green" id="giveBtn">Выдать деньги</button>
+      <input id="delUser" placeholder="Ник для удаления">
+      <button class="red" id="delBtn">Удалить аккаунт</button>
+    </div>
+  </div>
+
+  <!-- Лидеры -->
+  <div class="card hidden" id="leaders">
+    <h2>🏆 Топ 10 лидеров</h2>
+    <div class="table" id="leaderTable"></div>
+  </div>
+
+</div>
+
+<script>
+let current = localStorage.getItem('currentUser');
+function $(id){return document.getElementById(id);}
+function toggle(a,b){$(a).classList.add('hidden'); $(b).classList.remove('hidden');}
+function getUser(u){return JSON.parse(localStorage.getItem('user_'+u));}
+function setUser(u,d){localStorage.setItem('user_'+u,JSON.stringify(d));}
+function addHistory(u,text){let d=getUser(u); d.history=d.history||[]; d.history.unshift({t:Date.now(),text}); if(d.history.length>100)d.history.pop(); setUser(u,d);}
+function showSection(id){['bank','transfer','history','profile','updates','admin','shop','leaders'].forEach(x=>$(x).classList.add('hidden')); $(id).classList.remove('hidden');}
+function updateChart(){let d=getUser(current),c=$('chart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#0ff';ctx.lineWidth=2;ctx.beginPath();let h=c.height;let data=d.chart||[];for(let i=0;i<data.length;i++){let y=h-data[i]/2;if(i===0)ctx.moveTo(i*(c.width/50),y);else ctx.lineTo(i*(c.width/50),y);}ctx.stroke();}
+function loadHistory(){let d=getUser(current); $('hist').innerHTML=''; (d.history||[]).forEach(h=>{$('hist').innerHTML+=`<div class='row'>[${new Date(h.t).toLocaleString()}] ${h.text}</div>`});}
+function loadUpdates(){let upd=JSON.parse(localStorage.getItem('updates')||'[]'); $('updTable').innerHTML=''; upd.forEach(u=>{$('updTable').innerHTML+=`<div class='row'>[${new Date(u.t).toLocaleString()}] ${u.text}</div>`});}
+function loadLeaders(){let users=Object.keys(localStorage).filter(k=>k.startsWith('user_')).map(k=>getUser(k.replace('user_',''))); users.sort((a,b)=>b.money-a.money); $('leaderTable').innerHTML=''; users.slice(0,10).forEach(u=>{$('leaderTable').innerHTML+=`<div class='row'>${u.nick} - ${u.money} ₽</div>`});}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  // Регистрация и вход
+  $('regBtn').addEventListener('click',()=>{
+    let u=$('ru').value.trim(),p=$('rp').value,p2=$('rp2').value;
+    if(!/^[A-Za-z]{1,12}$/.test(u)) return alert('Только английские буквы max12');
+    if(p.length<12) return alert('Пароль минимум 12');
+    if(p!==p2) return alert('Пароли не совпадают');
+    if(localStorage.getItem('user_'+u)) return alert('Аккаунт существует');
+    let card='DB-'+Math.random().toString().slice(2,10);
+    let data={pass:p,money:0,card:card,role:'user',last:0,history:[],chart:[],vip:{active:false,end:0},nick:u};
+    setUser(u,data); localStorage.setItem('currentUser',u); location.reload();
+  });
+  $('logBtn').addEventListener('click',()=>{
+    let u=$('lu').value.trim(),p=$('lp').value,d=getUser(u);
+    if(!d) return alert('Нет аккаунта'); if(d.pass!==p) return alert('Неверный пароль');
+    localStorage.setItem('currentUser',u); location.reload();
+  });
+  $('toLogin').addEventListener('click',()=>toggle('reg','log'));
+  $('toReg').addEventListener('click',()=>toggle('log','reg'));
+
+  // Меню
+  $('menuBank').addEventListener('click',()=>showSection('bank'));
+  $('menuTransfer').addEventListener('click',()=>showSection('transfer'));
+  $('menuHistory').addEventListener('click',()=>showSection('history'));
+  $('menuProfile').addEventListener('click',()=>showSection('profile'));
+  $('menuShop').addEventListener('click',()=>showSection('shop'));
+  $('menuUpdates').addEventListener('click',()=>showSection('updates'));
+  $('menuAdmin').addEventListener('click',()=>showSection('admin'));
+  $('menuLeaders').addEventListener('click',()=>{showSection('leaders'); loadLeaders();});
+
+  // Кликер
+  $('clickBtn').addEventListener('click',()=>{
+    let d=getUser(current);
+    let rand=Math.floor(Math.random()*4)+1;
+    let minus=Math.floor(Math.random()*12)+1;
+    let val=Math.random()<0.5?rand:-minus;
+    if(d.vip.active && Date.now()<d.vip.end) val+=2;
+    d.money+=val;if(d.money<0)d.money=0;
+    d.chart=d.chart||[];d.chart.unshift(d.money);if(d.chart.length>50)d.chart.pop();
+    setUser(current,d); $('money').innerText=d.money;
+    addHistory(current,`${val>=0?'+':''}${val} ₽ за клик`); updateChart(); loadHistory(); loadLeaders();
+  });
+
+  // Бонус
+  $('dailyBtn').addEventListener('click',()=>{
+    let d=getUser(current),n=Date.now(); 
+    if(n-d.last<86400000){$('bonusInfo').innerText='Бонус позже'; return;}
+    d.money+=300; d.last=n; setUser(current,d); addHistory(current,'Ежедневный бонус +300 ₽');
+    $('money').innerText=d.money; updateChart(); loadHistory(); $('bonusInfo').innerText='Бонус получен!';
+  });
+
+  // Перевод
+  $('sendBtn').addEventListener('click',()=>{
+    let to=$('tUser').value.trim(),amt=Number($('tAmount').value); if(!to||!amt) return;
+    let from=getUser(current),recv=getUser(to); if(!recv) return alert('Игрок не найден');
+    if(from.money<amt) return alert('Недостаточно средств'); from.money-=amt; recv.money+=amt;
+    setUser(current,from); setUser(to,recv);
+    addHistory(current,`Перевод ${amt} ₽ → ${to}`);
+    addHistory(to,`Получено ${amt} ₽ от ${current}`);
+    $('money').innerText=from.money; updateChart(); loadHistory(); alert('Перевод выполнен');
+  });
+
+  // Профиль
+  $('themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
+  $('logoutBtn').addEventListener('click',()=>{localStorage.removeItem('currentUser'); location.reload();});
+
+  // Магазин
+  $('changeName').addEventListener('click',()=>{
+    let d=getUser(current); let newNick=prompt('Введите новый ник'); if(!newNick) return;
+    if(d.money<10000) return alert('Не хватает 10.000 ₽');
+    d.money-=10000; d.nick=newNick; setUser(current,d); $('pUser').innerText=d.nick; $('money').innerText=d.money;
+    addHistory(current,'Сменил ник'); updateChart(); loadLeaders(); alert('Ник изменён!');
+  });
+  $('buyVIP').addEventListener('click',()=>{
+    let d=getUser(current); if(d.money<1000) return alert('Не хватает 1.000 ₽');
+    d.money-=1000; d.vip.active=true; d.vip.end=Date.now()+12*60*60*1000; d.vip.color=$('vipColor').value; setUser(current,d);
+    $('pVIP').innerText='VIP активен'; addHistory(current,'Купил VIP 12ч'); $('money').innerText=d.money; updateChart();
+  });
+
+  // Обновления
+  $('addUpdate').addEventListener('click',()=>{
+    let text=$('newUpdate').value.trim(); if(!text) return;
+    let upd=JSON.parse(localStorage.getItem('updates')||'[]'); upd.unshift({t:Date.now(),text}); localStorage.setItem('updates',JSON.stringify(upd));
+    loadUpdates(); $('newUpdate').value='';
+  });
+
+  // Админ
+  $('unlockAdmin').addEventListener('click',()=>{$('adminCode').value==='B688'?$('adminActions').classList.remove('hidden'):alert('Неверный код');});
+  $('giveBtn').addEventListener('click',()=>{let u=$('giveUser').value.trim(),amt=Number($('giveAmount').value); if(!u||!amt) return; let d=getUser(u); if(!d)return alert('Нет такого игрока'); d.money+=amt; setUser(u,d); alert('Деньги выданы'); loadLeaders();});
+  $('delBtn').addEventListener('click',()=>{let u=$('delUser').value.trim(); if(!u)return; localStorage.removeItem('user_'+u); alert('Аккаунт удалён'); loadLeaders();});
+
+  // Автологин
+  if(!localStorage.getItem('updates')) localStorage.setItem('updates',JSON.stringify([{t:Date.now(),text:'Игра запущена'}]));
+  if(current){let d=getUser(current); if(d){
+    $('auth').classList.add('hidden'); $('main').classList.remove('hidden'); 
+    $('money').innerText=d.money; $('pUser').innerText=d.nick||current;
+    $('pCard').innerText=d.card; $('pRole').innerText=d.role;
+    $('pVIP').innerText=(d.vip.active && Date.now()<d.vip.end)?'VIP активен':'';
+    updateChart(); loadHistory(); loadUpdates(); loadLeaders();
+  } else localStorage.removeItem('currentUser'); }
+
+});
+</script>
+</body>
+</html>
+
